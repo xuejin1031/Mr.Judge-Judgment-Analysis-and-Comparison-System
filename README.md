@@ -87,7 +87,7 @@ Mr.Judger 系統支援多種文件格式的輸入，包括直接文字輸入和 
 1. **克隆或下載項目**：
    ```bash
    git clone <repository-url>
-   cd judgement-analysis\ 最終版
+   cd judgement-analysis 最終版
    ```
 
 2. **安裝依賴**：
