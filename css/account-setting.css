@@ -1,0 +1,503 @@
+div.onlynav {
+        width: 100%;
+        height: 60px;
+        position: fixed;
+        top: 0;
+        background-color: #000;
+        background-image: linear-gradient(94deg, #000, #531e63);
+        align-items: center;
+      }
+      @keyframes fadeInFromLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 0.9;
+        }
+      }
+      @keyframes zoomIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes zoomOut {
+        from {
+          opacity: 1;
+          transform: scale(1);
+        }
+        to {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: "Arial", sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        overflow: auto;
+        position: relative;
+        justify-content: flex-start;
+        transition: background-color 0.5s ease, color 0.5s ease;
+      }
+
+      #video-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 100%;
+        min-height: 100%;
+        opacity: 0.95;
+        z-index: -2;
+      }
+
+      .account-title {
+        position: absolute;
+        top: 70px;
+        left: 20px;
+        font-size: 36px;
+        font-weight: bold;
+        display: inline-block;
+        margin-left: 20px;
+        background: linear-gradient(
+          45deg,
+          rgba(255, 146, 146, 0.8),
+          rgba(217, 150, 255, 0.8)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: fadeInFromLeft 0.8s ease-out;
+      }
+
+      .container {
+        display: flex;
+        justify-content: space-evenly;
+        background-color: transparent;
+        margin-top: 10rem;
+        margin-left: 10%;
+        margin-right: 10%;
+      }
+
+      .settings-box {
+        width: 500px;
+        padding: 20px;
+        background-color: #2c2c2c;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        opacity: 0;
+        visibility: visible;
+        animation: fadeIn 0.6s ease-in-out forwards;
+      }
+
+      .left-box {
+        animation-delay: 0.2s;
+      }
+
+      .right-box {
+        animation-delay: 0.6s;
+      }
+
+      .settings-box:hover {
+        transform: scale(1.005);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+      }
+
+      .settings-box h2 {
+        color: #bbb;
+        margin-top: 0px;
+        margin-bottom: 30px;
+        font-size: 28px;
+      }
+      .password-section,
+      .history-section {
+        margin-bottom: 20px;
+      }
+
+      .profile-pic-section {
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .profile-pic-container {
+        display: inline-block;
+        margin-top: 10px;
+      }
+
+      #profile-pic-preview {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        cursor: pointer;
+        border: 2px solid #555;
+        transition: border-color 0.3s ease, transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      #profile-pic-preview:hover {
+        border-color: #bbb;
+        transform: scale(1.05);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+      }
+
+      label {
+        font-size: 22px;
+        font-weight: bolder;
+        color: #bbb;
+      }
+
+      #upload-status {
+        font-size: 15px;
+        color: #888;
+        margin-top: 3px;
+        margin-bottom: 10px;
+      }
+
+      .name-button-section {
+        width: 100%;
+        text-align: center;
+      }
+
+      #name-button {
+        width: 100%;
+        padding: 10px;
+        background-color: transparent;
+        color: #fff;
+        border: 2px solid #bbb;
+        border-radius: 50px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+      }
+
+      #name-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+      }
+
+      #name {
+        font-size: 16px;
+        font-weight: bolder;
+        color: #bbb;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        text-align: center;
+        outline: none;
+        cursor: pointer;
+      }
+
+      button {
+        background-color: #3a3a3a;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease, transform 0.2s ease,
+          box-shadow 0.3s ease;
+      }
+
+      button:hover {
+        background-color: #555;
+        transform: scale(1.05);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+      }
+
+      button:active {
+        background-color: #222;
+        transform: translateY(0);
+      }
+
+      #change-password {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        font-weight: bolder;
+      }
+
+      .password-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 10px;
+      }
+
+      #view-history {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        font-weight: bolder;
+      }
+
+      .history-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 10px;
+      }
+
+      #account-logout-button {
+        display: flex;
+        align-items: center;
+        background-color: #3a3a3a;
+        width: 100%;
+        font-weight: bolder;
+        animation-fill-mode: forwards;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .logout-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 10px;
+      }
+
+      #account-logout-button:hover {
+        background-color: #c03a2bab;
+      }
+
+      #account-logout-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, #4b2a2a, #c03a2bab);
+        transition: all 0.3s ease-in-out;
+        z-index: -1;
+      }
+
+      #account-logout-button:hover::before {
+        left: 0;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.8);
+        opacity: 1;
+        transition: opacity 0.3s ease;
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      .modal-content {
+        position: relative;
+        background-color: #2c2c2c;
+        margin: 15% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 30%;
+        text-align: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transform: scale(1);
+        animation: zoomIn 0.3s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      h3 {
+        font-size: 20px;
+        color: #bbb;
+        margin-bottom: 0px;
+      }
+
+      p {
+        font-size: 15px;
+        color: #888;
+        margin-top: 3px;
+        margin-bottom: 30px;
+      }
+
+      #new-name {
+        width: 80%;
+        padding: 10px;
+        border: 2px solid #ccc;
+        border-radius: 50px;
+        font-size: 16px;
+        color: #bbb;
+        background-color: transparent;
+        margin-bottom: 20px;
+      }
+
+      #confirm-name {
+        padding: 10px 20px;
+        border: none;
+        border: 1.5px solid #bbb;
+        border-radius: 70px;
+        background-color: transparent;
+        color: white;
+        font-size: 16px;
+        font-weight: bolder;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease,
+          box-shadow 0.3s ease;
+      }
+
+      #confirm-name:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+      }
+
+      #confirm-name:hover:not(:disabled) {
+        background-color: transparent;
+      }
+
+      .close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: #aaa;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .close:hover,
+      .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .modal2 {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.8);
+        opacity: 1;
+        transition: opacity 0.3s ease;
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      .modal-content2 {
+        position: relative;
+        background-color: #2c2c2c;
+        margin: 15% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 30%;
+        text-align: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transform: scale(1);
+        animation: zoomIn 0.3s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #current-password {
+        width: 80%;
+        padding: 10px;
+        border: 2px solid #ccc;
+        border-radius: 50px;
+        font-size: 16px;
+        color: #bbb;
+        background-color: transparent;
+        margin-bottom: 20px;
+      }
+
+      #new-password {
+        width: 80%;
+        padding: 10px;
+        border: 2px solid #ccc;
+        border-radius: 50px;
+        font-size: 16px;
+        color: #bbb;
+        background-color: transparent;
+        margin-bottom: 20px;
+      }
+
+      #confirm-password {
+        padding: 10px 20px;
+        border: none;
+        border: 1.5px solid #bbb;
+        border-radius: 70px;
+        background-color: transparent;
+        color: white;
+        font-size: 16px;
+        font-weight: bolder;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease,
+          box-shadow 0.3s ease;
+      }
+
+      #confirm-password:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+      }
+
+      #confirm-password:hover:not(:disabled) {
+        background-color: transparent;
+      }
+
+      .close2 {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: #aaa;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .close2:hover,
+      .close2:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .back-button {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        transition: transform 0.3s ease-in-out, filter 0.3s ease-in-out; /* 瘛餃?撟單??腹?? */
+      }
+      .back-button .icon {
+        margin-left: 20px;
+        margin-top: 10px;
+        width: 50px;
+        height: 50px;
+        color: #fff;
+        transition: transform 0.3s ease-in-out, filter 0.3s ease-in-out;
+      }
+
+      .back-button:hover .icon {
+        transform: scale(1.2);
+        filter: drop-shadow(0 0 8px #fff);
+      }

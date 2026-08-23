@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historical Record Query</title>
+    <link rel="stylesheet" href="../css/historical-record.css" />
+      <link rel="stylesheet" href="../css/shared-shell.css" />
+  </head>
+  <body>
+    <div class="animation"></div>
+    <div id="result-shell-root"></div>
+    <video class="video-background" autoplay muted loop>
+      <source src="../assets/videos/Abstract Colorful Motion Background.mp4" type="video/mp4" />
+    </video>
+    <div class="page-overlay"></div>
+    <div class="container">
+      <h1>
+        <img src="../assets/images/history.png" alt="History" class="header-icon" />
+        History Records
+      </h1>
+      <div class="result" id="result"></div>
+    </div>
+    <script src="../js/result-shell-shared.js"></script>
+    <script src="../js/ui-shared.js"></script>
+    <script>
+      renderResultShell({ pageTitle: "歷史查詢紀錄" });
+    </script>
+    <script>
+      window.addEventListener("load", checkLoginStatus);
+
+      function checkLoginStatus() {
+        const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+        const userId = localStorage.getItem("userId");
+
+        if (isLoggedIn) {
+          if (userId) {
+            fetchHistoricalRecords(userId);
+          }
+        } else {
+          alert("Please log in before viewing history records.");
+          window.location.href = "homepage.html";
+        }
+      }
+
+      async function fetchHistoricalRecords(userId) {
+        try {
+          const response = await fetch(
+            "http://localhost:3000/historicalRecord",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ userId }),
+            }
+          );
+
+          const data = await response.json();
+          console.log("Fetched data:", data); 
+
+          const resultDiv = document.getElementById("result");
+
+          if (data.success) {
+            resultDiv.innerHTML = "";
+
+            data.data.forEach((record) => {
+              const recordDiv = document.createElement("div");
+              recordDiv.className = "record";
+
+              let formattedText = "";
+              if (record.geminiText) {
+                formattedText = record.geminiText
+                  .replace(/\*\*/g, "")
+                  .replace(/\*/g, "")
+                  .replace(/\n/g, "<br>");
+              }
+
+              recordDiv.innerHTML = `
+                            <div class="record-overlay">
+                                <img src="../assets/images/zoom-in.png" alt="Zoom In" class="overlay-icon">
+                            </div>
+                            <span class="label">Case Text:</span> 
+                            <span class="content">${record.fullPdfText
+                              .split("\n")
+                              .slice(0, 3)
+                              .join("<br>")}</span><br>
+                            <span class="label">AI Summary:</span> 
+                            <span class="content">${formattedText}</span>
+                            <button class="collapse-button"></button>
+                        `;
+
+              recordDiv.addEventListener("click", () => {
+                recordDiv.classList.toggle("expanded");
+              });
+
+              const collapseButton =
+                recordDiv.querySelector(".collapse-button");
+              collapseButton.addEventListener("click", (e) => {
+                e.stopPropagation(); 
+                recordDiv.classList.remove("expanded");
+              });
+
+              resultDiv.appendChild(recordDiv);
+            });
+          } else {
+            resultDiv.textContent = data.message;
+          }
+        } catch (error) {
+          console.error("Error fetching historical records:", error);
+        }
+      }
+    </script>
+    <script src="../js/auth-modal.js"></script>
+    <script src="../js/auth-client.js"></script>
+  </body>
+</html>
+
+
+
