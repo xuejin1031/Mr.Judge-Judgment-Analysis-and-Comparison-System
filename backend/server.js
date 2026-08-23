@@ -38,11 +38,11 @@ const uploadDirectory = path.join(__dirname, '..', 'uploads');
 let pool = null;
 if (process.env.USE_MOCK !== 'true') {
   pool = mysql.createPool({
-    host: process.env.DB_HOST || 'your host',
-    user: process.env.DB_USER || 'your username',
-    password: process.env.DB_PASSWORD || 'your password',
-    database: process.env.DB_NAME || 'your database',
-    port: process.env.DB_PORT || 'your port',
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: process.env.DB_PORT,
     connectionLimit: process.env.DB_CONNECTION_LIMIT || 10
   });
 } else {
@@ -70,13 +70,13 @@ function sendLoginNotification(email, userName) {
   const transporter = nodemailer.createTransport({
     service: 'Gmail',
     auth: {
-      user: process.env.MAIL_USER || 'mr.judgerdevelopmentteam@gmail.com',
-      pass: process.env.MAIL_PASS || ''
+      user: process.env.MAIL_USER,
+      pass: process.env.MAIL_PASS
     }
   });
 
   const mailOptions = {
-    from: 'Mr.JudgerDevelopmentTeam@gmail.com',
+    from: process.env.MAIL_FROM || process.env.MAIL_USER,
     to: email,
     subject: 'Mr.Judger登入通知',
     text: text
@@ -109,10 +109,48 @@ app.post('/loginNotification', async (req, res) => {
 });
 
 app.use(cors({
-  origin: 'http://localhost:8000'
+  origin: process.env.CORS_ORIGIN
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.post('/gemini', async (req, res) => {
+  const { contents } = req.body;
+
+  if (!Array.isArray(contents) || contents.length === 0) {
+    return res.status(400).json({ message: '缺少有效的分析內容' });
+  }
+
+  if (process.env.USE_MOCK === 'true') {
+    return res.json({
+      candidates: [{ content: { parts: [{ text: 'MOCK 分析結果' }] } }]
+    });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ message: '尚未設定 GEMINI_API_KEY' });
+  }
+
+  try {
+    const model = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+    const apiBaseUrl = process.env.GEMINI_API_URL || 'https://generativelanguage.googleapis.com';
+    const response = await fetch(
+      `${apiBaseUrl}/v1/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents })
+      }
+    );
+
+    const responseBody = await response.text();
+    res.status(response.status).type('application/json').send(responseBody);
+  } catch (error) {
+    console.error('Gemini API 請求失敗:', error);
+    res.status(502).json({ message: 'Gemini API 請求失敗' });
+  }
+});
 
 // 如果啟用 MOCK 模式，提前註冊一組簡單的假回應，讓前端可以在沒有資料庫的情況下完整測試流程
 if (process.env.USE_MOCK === 'true') {
