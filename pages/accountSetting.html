@@ -1,0 +1,450 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mr.Judger 帳號設定</title>
+    <script src="https://cdn.jsdelivr.net/npm/pica@latest/dist/pica.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+      integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="../css/account-setting.css" />
+      <link rel="stylesheet" href="../css/shared-shell.css" />
+  </head>
+
+  <body>
+    <div class="animation"></div>
+    <div id="result-shell-root"></div>
+    <script src="../js/result-shell-shared.js"></script>
+    <script src="../js/ui-shared.js"></script>
+    <script>
+      renderResultShell({ pageTitle: "Mr.Judger 帳號設定" });
+    </script>
+    <div class="container">
+      <div class="settings-box left-box">
+        <h2>基本資訊</h2>
+        <div class="profile-pic-section">
+          <label for="profile-pic">個人資料相片</label>
+          <p id="upload-status">新增個人資料相片有助於將帳戶個人化</p>
+          <div class="profile-pic-container">
+            <img
+              id="profile-pic-preview"
+              src="../images/profile.png"
+              alt="Profile Picture"
+            />
+            <input
+              type="file"
+              id="profile-pic"
+              accept=".png, .jpg, .jpeg"
+              style="display: none"
+            />
+          </div>
+        </div>
+
+        <div class="name-button-section">
+          <button id="name-button">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <input
+                type="text"
+                id="name"
+                style="border: none; background-color: transparent"
+                readonly
+              />
+              <span style="cursor: pointer">&#x276F;</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-box right-box">
+        <h2>隱私與安全性</h2>
+        <div class="password-section">
+          <button id="change-password">
+            <img
+              src="../assets/images/change-passwords.png"
+              alt="Change Password Icon"
+              class="password-icon"
+            />
+            變更密碼
+          </button>
+        </div>
+        <div class="history-section">
+          <button id="view-history">
+            <img
+              src="../assets/images/history.png"
+              alt="View History Icon"
+              class="history-icon"
+            />
+            查看歷史查詢紀錄
+          </button>
+        </div>
+        <div class="logout-section"></div>
+        <button id="account-logout-button">
+          <img src="../assets/images/log-out.png" alt="Log Out Icon" class="logout-icon" />
+          登出
+        </button>
+      </div>
+    </div>
+    <div id="change-password-modal" class="modal2">
+      <div class="modal-content2">
+        <span class="close2">&times;</span>
+        <h3>變更密碼</h3>
+        <p>請輸入您目前的密碼</p>
+        <input
+          type="password"
+          id="current-password"
+          placeholder="?桀?撖Ⅳ"
+          autocomplete="off"
+        />
+        <p id="password-error" style="color: red; display: none">
+          密碼輸入錯誤，請重新輸入
+        </p>
+
+        <div id="new-password-section" style="display: none">
+          <p>請輸入新密碼</p>
+          <input
+            type="password"
+            id="new-password"
+            placeholder="新密碼"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <button id="confirm-password">確認變更</button>
+      </div>
+    </div>
+    <div id="name-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>變更顯示名稱</h3>
+        <p>請輸入新的顯示名稱（最多12個字符）</p>
+        <input type="text" id="new-name" maxlength="12" />
+        <p id="name-error" style="color: red; display: none">名稱長度超出限制！</p>
+        <button id="confirm-name" disabled>確認變更</button>
+      </div>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        checkLoginStatus();
+
+        const profilePicPreview = document.getElementById(
+          "profile-pic-preview"
+        );
+
+        profilePicPreview.addEventListener("click", () => {
+          profilePicInput.click(); 
+        });
+
+        const closeModalBtn = document.querySelector(".close");
+        const nameInput = document.getElementById("name");
+        const modal = document.getElementById("name-modal");
+
+        const nameButton = document.getElementById("name-button");
+        nameButton.addEventListener("click", () => {
+          modal.style.display = "block"; 
+          modal.style.animation = "fadeIn 0.3s ease-in-out";
+          document.querySelector(".modal-content").style.animation =
+            "zoomIn 0.3s ease-in-out";
+        });
+
+        function hideModal() {
+          modal.style.animation = "fadeOut 0.3s ease-in-out";
+          document.querySelector(".modal-content").style.animation =
+            "zoomOut 0.3s ease-in-out";
+          setTimeout(function () {
+            modal.style.display = "none";
+          }, 250); 
+        }
+
+        
+        closeModalBtn.addEventListener("click", () => {
+          hideModal();
+        });
+        closeModalBtn2.addEventListener("click", () => {
+          hideModal2();
+        });
+
+        window.addEventListener("click", function (event) {
+          if (event.target === modal) {
+            hideModal();
+          }
+        });
+
+        const ACCOUNT_API_BASE = "http://localhost:3000";
+        const ACCOUNT_DEFAULT_HEADSHOT = "../images/profile.png";
+        const newNameInput = document.getElementById("new-name");
+        const confirmButton = document.getElementById("confirm-name");
+        const nameError = document.getElementById("name-error");
+
+        newNameInput.addEventListener("input", () => {
+          const newName = newNameInput.value;
+          if (newName.length > 12) {
+            nameError.style.display = "block";
+            confirmButton.disabled = true;
+          } else {
+            nameError.style.display = "none";
+            confirmButton.disabled = newName.trim() === "";
+          }
+        });
+
+        confirmButton.addEventListener("click", async () => {
+          const newName = newNameInput.value.trim();
+          const userId = localStorage.getItem("userId");
+
+          if (newName && newName.length <= 12 && userId) {
+            const response = await fetch(`${ACCOUNT_API_BASE}/updateName`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ newName, userId }),
+            });
+
+            const result = await response.json();
+            if (result.success) {
+              localStorage.setItem("userName", newName);
+              window.location.reload();
+            } else {
+              alert("Failed to update the display name.");
+            }
+          } else {
+            alert("Please enter a valid display name.");
+          }
+        });
+
+        const profilePicInput = document.getElementById("profile-pic");
+        profilePicInput.addEventListener("change", async () => {
+          const file = profilePicInput.files[0];
+          const userId = localStorage.getItem("userId");
+          if (file && userId) {
+            const reader = new FileReader();
+            reader.onload = function () {
+              const img = new Image();
+              img.onload = function () {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                const width = img.width * 0.6; 
+                const height = img.height * 0.6;
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const picaInstance = pica();
+                picaInstance
+                  .resize(canvas, canvas, { quality: 3 })
+                  .then(() => {
+                    const fileType = file.type || "image/png"; 
+                    const compressedImage = canvas.toDataURL(fileType);
+                    localStorage.setItem("userHeadshot", compressedImage);
+
+                    document.getElementById("upload-status").textContent =
+                      "Profile image preview updated.";
+                    const profilePic = document.getElementById(
+                      "profile-pic-preview"
+                    );
+                    profilePic.src = compressedImage;
+
+                    const formData = new FormData();
+                    formData.append(
+                      "profile-pic",
+                      dataURLtoFile(
+                        compressedImage,
+                        "profile-pic." + fileType.split("/")[1]
+                      )
+                    );
+                    formData.append("userId", userId);
+
+                    return fetch(`${ACCOUNT_API_BASE}/uploadProfilePic`, {
+                      method: "POST",
+                      body: formData,
+                    });
+                  })
+                  .then((response) => response.json())
+                  .then((result) => {
+                    if (result.success) {
+                      document.getElementById("upload-status").textContent =
+                        "Profile image uploaded successfully.";
+                    } else {
+                      document.getElementById("upload-status").textContent =
+                        "Failed to upload the profile image.";
+                    }
+                  })
+                  .catch((err) => {
+                    console.error("Pica resize error:", err);
+                    document.getElementById("upload-status").textContent =
+                      "Failed to upload the profile image.";
+                  });
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+
+            document.getElementById("upload-status").textContent =
+              "Uploading profile image...";
+          }
+        });
+      });
+
+      document
+        .getElementById("change-password")
+        .addEventListener("click", function () {
+          const modal2 = document.getElementById("change-password-modal");
+          modal2.style.display = "block"; // Show the modal
+          modal2.style.animation = "fadeIn 0.3s ease-in-out";
+          document.querySelector(".modal-content2").style.animation =
+            "zoomIn 0.3s ease-in-out";
+        });
+
+      const modal2 = document.getElementById("change-password-modal");
+      const closeModalBtn2 = document.querySelector(".close2");
+      function hideModal2() {
+        modal2.style.animation = "fadeOut 0.3s ease-in-out";
+        document.querySelector(".modal-content2").style.animation =
+          "zoomOut 0.3s ease-in-out";
+        setTimeout(function () {
+          modal2.style.display = "none";
+        }, 250); 
+      }
+
+      closeModalBtn2.addEventListener("click", () => {
+        hideModal2();
+      });
+
+      window.addEventListener("click", function (event) {
+        if (event.target === modal2) {
+          hideModal2();
+        }
+      });
+
+      document
+        .getElementById("confirm-password")
+        .addEventListener("click", async function () {
+          const currentPassword =
+            document.getElementById("current-password").value;
+          const newPassword = document.getElementById("new-password").value;
+          const newPasswordSection =
+            document.getElementById("new-password-section");
+          const passwordError = document.getElementById("password-error");
+          const userId = localStorage.getItem("userId");
+
+          const response = await fetch(`${ACCOUNT_API_BASE}/verifyPassword`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId, currentPassword }),
+          });
+
+          const result = await response.json();
+
+          if (!result.success) {
+            passwordError.style.display = "block";
+            return;
+          }
+
+          passwordError.style.display = "none";
+          newPasswordSection.style.display = "block";
+
+          if (!newPassword.trim()) {
+            return;
+          }
+
+          const updateResponse = await fetch(`${ACCOUNT_API_BASE}/updatePassword`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId, newPassword }),
+          });
+
+          const updateResult = await updateResponse.json();
+
+          if (!updateResponse.ok || !updateResult.success) {
+            alert(updateResult.message || "Failed to update the password.");
+            return;
+          }
+
+          alert(updateResult.message || "Password updated successfully.");
+          document.getElementById("change-password-modal").style.display =
+            "none";
+          document.getElementById("current-password").value = "";
+          document.getElementById("new-password").value = "";
+        });
+
+      function checkLoginStatus() {
+        const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+        const nameInput = document.getElementById("name");
+        const profilePic = document.getElementById("profile-pic-preview");
+
+        if (isLoggedIn) {
+          const userName = localStorage.getItem("userName");
+          const userHeadshot =
+            localStorage.getItem("userHeadshot") || ACCOUNT_DEFAULT_HEADSHOT;
+          nameInput.value = userName;
+          profilePic.src = userHeadshot;
+        } else {
+          alert("Please log in before opening account settings.");
+          window.location.href = "homepage.html"; 
+        }
+      }
+
+      function accountLogout() {
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userHeadshot");
+        localStorage.removeItem("userId");
+        window.location.href = "homepage.html";
+      }
+
+      document.addEventListener("DOMContentLoaded", (event) => {
+        const historyButton = document.getElementById("view-history");
+
+        if (historyButton) {
+          historyButton.addEventListener("click", (event) => {
+            window.location.href = "historicalRecord.html";
+          });
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", (event) => {
+        const logoutButton = document.getElementById("account-logout-button");
+
+        if (logoutButton) {
+          logoutButton.addEventListener("click", (event) => {
+            event.preventDefault(); 
+            accountLogout(); 
+          });
+        }
+      });
+
+      function dataURLtoFile(dataURL, filename) {
+        const arr = dataURL.split(","),
+          mime = arr[0].match(/:(.*?);/)[1];
+        const bstr = atob(arr[1]);
+        const n = bstr.length;
+        const u8arr = new Uint8Array(n);
+
+        for (let i = 0; i < n; i++) {
+          u8arr[i] = bstr.charCodeAt(i);
+        }
+
+        return new File([u8arr], filename, { type: mime });
+      }
+    </script>
+
+    <video autoplay muted loop id="video-background">
+      <source src="../assets/videos/Abstract Colorful Motion Background.mp4" type="video/mp4" />
+    </video>
+    <script src="../js/auth-modal.js"></script>
+    <script src="../js/auth-client.js"></script>
+  </body>
+</html>
+
+
+

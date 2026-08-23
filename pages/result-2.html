@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>判決書分析結果</title>
+    <link rel="stylesheet" href="../css/result-page.css" />
+    <link rel="stylesheet" href="../style/style.css" />
+      <link rel="stylesheet" href="../css/shared-shell.css" />
+  </head>
+  <body>
+    <div class="animation"></div>
+    <div id="result-shell-root"></div>
+    <script src="../js/result-shell-shared.js"></script>
+    <script>
+      renderResultShell({ pageTitle: "判決書分析結果" });
+    </script>
+    <div id="geminiText"></div>
+
+    <div id="caseInterest">
+      <h2>相似的案件...</h2>
+      <h5>(點擊下方相似案件，可查看造成不同判決結果之原因分析)</h5>
+      <!-- 排序選擇器 -->
+      <div class="sort-options">
+        <label for="sortCriteria">排序方式:</label>
+        <select id="sortCriteria" onchange="sortCases(this.value)">
+          <option value="default">預設排序</option>
+          <option value="date-asc">按日期升序排列</option>
+          <option value="date-desc">按日期降序排列</option>
+        </select>
+      </div>
+      <div id="caseList">
+        <div id="loadingMessage">獲取資料庫資料中，請稍後...</div>
+      </div>
+      <div class="fade-effect" id="fadeEffect">查看更多</div>
+    </div>
+
+    <button class="floating-button" id="advanced-question-button"></button>
+
+    <div class="dialog-overlay" id="dialog-overlay">
+      <div class="dialog" id="dialog-box">
+        <div class="logo-container">
+          <img src="../images/AIimage.jpg" />
+        </div>
+        <button class="close-button" id="close-button">x</button>
+        <div class="content">
+          <p>您好，有甚麼可以幫忙的嗎?</p>
+          <input type="text" id="user-question" placeholder="請輸入你的問題" />
+          <button id="send-question-button">送出</button>
+          <div
+            id="loadingIndicator"
+            class="loading-container"
+            style="display: none"
+          >
+            <img src="../assets/images/loading.gif" alt="Loading" class="loading-icon" />
+            <p class="loading-text">AI分析中，請稍後...</p>
+          </div>
+          <div class="response" id="response-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="judge-results">
+      <!-- 每位法官的結果將會被動態添加到這裡 -->
+    </div>
+
+    <script src="../js/ui-shared.js"></script>
+    <script src="../js/analysis-shared.js"></script>
+    <script src="../js/result-shared.js"></script>
+    <script>
+      initResultPage({
+        comparisonPrompt:
+          "請以案件一為基準並分析以上這兩個相似案件導致判決結果不同的原因，並以台灣現行法學為基準回答。",
+        getBaseText() {
+          return sessionStorage.getItem("geminiText") || "";
+        },
+        buildQuestionContext(question) {
+          const geminiText = sessionStorage.getItem("geminiText") || "";
+          const caseDetails1 = sessionStorage.getItem("caseDetails1") || "";
+          const caseDetails2 = sessionStorage.getItem("caseDetails2") || "";
+          return (
+            geminiText + caseDetails1 + caseDetails2 + "\n\nUser question: " + question
+          );
+        },
+      });
+    </script>
+    <video autoplay muted loop id="video-background">
+      <source src="../assets/videos/Abstract Colorful Motion Background.mp4" type="video/mp4" />
+    </video>
+    
+    
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </script>
+    
+    <script src="../js/auth-modal.js"></script>
+    <script src="../js/auth-client.js"></script>
+  </body>
+</html>
+
+
+
+
+
