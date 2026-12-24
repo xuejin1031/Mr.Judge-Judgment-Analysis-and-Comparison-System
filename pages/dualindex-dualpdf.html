@@ -22,7 +22,7 @@
       <link rel="stylesheet" href="../css/shared-navbar.css" />
       <link rel="stylesheet" href="../css/dual-pdf.css" />
 
-    <link rel="stylesheet" href="../style/style.css" />
+    <link rel="stylesheet" href="../css/site.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
@@ -30,6 +30,7 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
+    <link rel="stylesheet" href="../css/auth.css" />
   </head>
 
   <body class="body">
@@ -150,8 +151,8 @@
                 sizes="78px"
                 alt=""
                 srcset="
-                  images/Frame_1-removebg-preview-p-500.png 500w,
-                  images/Frame_1-removebg-preview.png       560w
+                  ../images/Frame_1-removebg-preview-p-500.png 500w,
+                  ../images/Frame_1-removebg-preview.png       560w
                 "
             /></a>
             <link rel="prefetch" href="/" />
@@ -377,18 +378,20 @@
 
         try {
             const file1 = getFileInput1();
-            const file2 = getFileInput2();
             if (!file1) return;
+            const file2 = getFileInput2();
             if (!file2) return;
 
-            const fullPdfText1 = await extractPdfText1(file1);
-            const fullPdfText2 = await extractPdfText2(file2);
+            const fullPdfText1 = await AnalysisShared.extractPdfText(file1);
+            const fullPdfText2 = await AnalysisShared.extractPdfText(file2);
             sessionStorage.setItem("pdfText1",fullPdfText1);
             sessionStorage.setItem("pdfText2",fullPdfText2);
             const geminiText = await analyzeCase(fullPdfText1, fullPdfText2);
             if (geminiText) {
                 await handleAnalysisResults(geminiText, fullPdfText1, fullPdfText2);
             }
+        } catch (error) {
+            alert(error.message || "分析失敗，請稍後再試。");
         } finally {
             hideLoading();
         }
@@ -416,54 +419,6 @@
         }
 
         return file2;
-    }
-
-    async function extractPdfText1(file1) {
-        const reader = new FileReader();
-
-        const arrayBuffer = await new Promise((resolve, reject) => {
-            reader.onload = (event) => resolve(event.target.result);
-            reader.onerror = reject;
-            reader.readAsArrayBuffer(file1);
-        });
-
-        const pdfData = new Uint8Array(arrayBuffer);
-        const loadingTask = pdfjsLib.getDocument({ data: pdfData });
-        const pdf = await loadingTask.promise;
-        let fullPdfText1 = "";
-
-        for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const textContent = await page.getTextContent();
-            const pageText = textContent.items.map(item => item.str).join(" ");
-            fullPdfText1 += pageText + "\n";
-        }
-
-        return fullPdfText1;
-    }
-
-    async function extractPdfText2(file2) {
-        const reader = new FileReader();
-
-        const arrayBuffer = await new Promise((resolve, reject) => {
-            reader.onload = (event) => resolve(event.target.result);
-            reader.onerror = reject;
-            reader.readAsArrayBuffer(file2);
-        });
-
-        const pdfData = new Uint8Array(arrayBuffer);
-        const loadingTask = pdfjsLib.getDocument({ data: pdfData });
-        const pdf = await loadingTask.promise;
-        let fullPdfText2 = "";
-
-        for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const textContent = await page.getTextContent();
-            const pageText = textContent.items.map(item => item.str).join(" ");
-            fullPdfText2 += pageText + "\n";
-        }
-
-        return fullPdfText2;
     }
 
     async function analyzeCase(fullPdfText1, fullPdfText2) {

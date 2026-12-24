@@ -22,7 +22,7 @@
       <link rel="stylesheet" href="../css/shared-navbar.css" />
       <link rel="stylesheet" href="../css/text-pdf.css" />
 
-    <link rel="stylesheet" href="../style/style.css" />
+    <link rel="stylesheet" href="../css/site.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
@@ -30,6 +30,7 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
+    <link rel="stylesheet" href="../css/auth.css" />
   </head>
 
   <body class="body">
@@ -150,8 +151,8 @@
                 sizes="78px"
                 alt=""
                 srcset="
-                  images/Frame_1-removebg-preview-p-500.png 500w,
-                  images/Frame_1-removebg-preview.png       560w
+                  ../images/Frame_1-removebg-preview-p-500.png 500w,
+                  ../images/Frame_1-removebg-preview.png       560w
                 "
             /></a>
             <link rel="prefetch" href="/" />
@@ -351,7 +352,7 @@
         textarea.style.height = textarea.scrollHeight + "px";
       }
 
-      document.getElementById("caseDetails").addEventListener("input");
+      document.getElementById("caseDetails").addEventListener("input", autoResizeTextarea);
 
       async function analyzeText() {
         showLoading();
@@ -373,6 +374,8 @@
             if (geminiText) {
                 await handleAnalysisResults(geminiText, caseDetails, fullPdfText);
             }
+        } catch (error) {
+            alert(error.message || "分析失敗，請稍後再試。");
         } finally {
             hideLoading();
         }

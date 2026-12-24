@@ -1,36 +1,59 @@
-const AUTH_API_BASE = "http://localhost:3000";
 const AUTH_DEFAULT_HEADSHOT = "../images/profile.png";
 
-function authGetStoredUser() {
-  const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-  const userId = localStorage.getItem("userId");
-  const userName = localStorage.getItem("userName");
-  const userHeadshot =
-    localStorage.getItem("userHeadshot") || AUTH_DEFAULT_HEADSHOT;
+let currentUser = null;
 
-  return {
-    isLoggedIn,
-    userId,
-    userName,
-    userHeadshot,
-  };
+function clearAnalysis() {
+  for (const key of Object.keys(sessionStorage)) {
+    if (/^(case_|caseDetails|pdfText|geminiText|caseReason|judgeName)/.test(key)) {
+      sessionStorage.removeItem(key);
+    }
+  }
 }
 
-function authStoreUser(user) {
-  localStorage.setItem("isLoggedIn", "true");
-  localStorage.setItem("userId", String(user.id));
-  localStorage.setItem("userName", user.name || "");
-  localStorage.setItem(
-    "userHeadshot",
-    user.headshot || AUTH_DEFAULT_HEADSHOT
-  );
+function announceAccountChange() {
+  clearAnalysis();
+  localStorage.setItem("accountChange", String(Date.now()));
 }
 
-function authClearUser() {
-  localStorage.removeItem("isLoggedIn");
-  localStorage.removeItem("userId");
-  localStorage.removeItem("userName");
-  localStorage.removeItem("userHeadshot");
+window.addEventListener("storage", event => {
+  if (event.key === "accountChange") {
+    clearAnalysis();
+    window.location.reload();
+  }
+});
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted) window.location.reload();
+});
+
+async function loadSession() {
+  // Retire cached identity fields from the old client. Only the server owns sign-in state.
+  for (const key of ["isLoggedIn", "userId", "userName", "userHeadshot", "caseReason", "judgeName"]) {
+    localStorage.removeItem(key);
+  }
+  try {
+    const response = await fetch("/session", { cache: "no-store" });
+    if (!response.ok) throw new Error("無法確認登入狀態");
+    const session = await response.json();
+    if (session.success) {
+      currentUser = session;
+      if (!session.headshot || session.headshot === "images/profile.png") {
+        currentUser.headshot = AUTH_DEFAULT_HEADSHOT;
+      }
+    }
+  } catch (error) {
+    console.error("無法確認登入狀態", error);
+  }
+  authApplyLoginState();
+  return currentUser;
+}
+
+const authReady = loadSession();
+
+async function requireUser() {
+  const user = await authReady;
+  if (!user) window.location.replace("homepage.html");
+  return user;
 }
 
 function authUpdateDropdown(isLoggedIn) {
@@ -56,7 +79,9 @@ function authUpdateDropdown(isLoggedIn) {
 }
 
 function authApplyLoginState() {
-  const { isLoggedIn, userName, userHeadshot } = authGetStoredUser();
+  const isLoggedIn = Boolean(currentUser);
+  const userName = currentUser?.name;
+  const userHeadshot = currentUser?.headshot;
   const loginButton = document.getElementById("login-button");
   const signupButton = document.getElementById("signup-button");
   const userInfo = document.getElementById("user-info");
@@ -99,7 +124,6 @@ function authApplyLoginState() {
 
   if (userNameElement) {
     userNameElement.textContent = userName || "";
-    userNameElement.style.width = `${userNameElement.scrollWidth}px`;
   }
 
   if (dropdownHeader) {
@@ -111,6 +135,9 @@ async function authHandleRegisterSubmit(event) {
   event.preventDefault();
 
   const form = event.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true;
   const formData = new FormData(form);
   const payload = {
     username: formData.get("username"),
@@ -119,7 +146,7 @@ async function authHandleRegisterSubmit(event) {
   };
 
   try {
-    const response = await fetch(`${AUTH_API_BASE}/register`, {
+    const response = await fetch("/register", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -148,9 +175,12 @@ async function authHandleRegisterSubmit(event) {
     }
 
     form.reset();
+    document.querySelector("#loginForm [name=email]").value = payload.email;
   } catch (error) {
     console.error("Register request failed:", error);
     alert("無法完成註冊，請稍後再試。");
+  } finally {
+    submit.disabled = false;
   }
 }
 
@@ -158,6 +188,9 @@ async function authHandleLoginSubmit(event) {
   event.preventDefault();
 
   const form = event.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true;
   const emailInput = form.querySelector('input[name="email"]');
   const passwordInput = form.querySelector('input[name="password"]');
   const payload = {
@@ -166,7 +199,7 @@ async function authHandleLoginSubmit(event) {
   };
 
   try {
-    const response = await fetch(`${AUTH_API_BASE}/login`, {
+    const response = await fetch("/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -181,12 +214,13 @@ async function authHandleLoginSubmit(event) {
       return;
     }
 
-    authStoreUser(result);
-    authApplyLoginState();
+    announceAccountChange();
     window.location.reload();
   } catch (error) {
     console.error("Login request failed:", error);
     alert("無法登入，請稍後再試。");
+  } finally {
+    submit.disabled = false;
   }
 }
 
@@ -210,9 +244,34 @@ function authToggleDropdown() {
   }
 }
 
-function authLogout() {
-  authClearUser();
-  window.location.reload();
+async function authLogout(redirect) {
+  try {
+    const response = await fetch("/logout", { method: "POST" });
+    if (!response.ok) throw new Error("登出失敗");
+    announceAccountChange();
+    if (redirect) {
+      window.location.href = redirect;
+    } else {
+      window.location.reload();
+    }
+  } catch {
+    alert("登出失敗，請確認連線後再試。");
+  }
+}
+
+async function accountFetch(url, options) {
+  const response = await fetch(url, options);
+  if (response.status === 401) {
+    const error = await response.clone().json();
+    if (error.message === "請重新登入") {
+      currentUser = null;
+      announceAccountChange();
+      authApplyLoginState();
+      alert("登入已過期，請重新登入。");
+      window.location.replace("homepage.html");
+    }
+  }
+  return response;
 }
 
 function authBindStaticButtons() {
@@ -221,7 +280,7 @@ function authBindStaticButtons() {
   const accountSettingButton = document.getElementById("accountSettingButton");
   const historyButton = document.getElementById("historyButton");
   const switchAccountButton = document.getElementById("switchAccountButton");
-  const loginTrigger = document.querySelector(".left");
+  const loginTrigger = document.getElementById("login-button");
 
   if (overlay) {
     overlay.addEventListener("click", () => {
@@ -269,6 +328,8 @@ function authInit() {
   const loginForm = document.getElementById("loginForm");
 
   if (registerForm) {
+    for (const input of registerForm.querySelectorAll("input")) input.required = true;
+    registerForm.elements.username.maxLength = 12;
     registerForm.addEventListener("submit", authHandleRegisterSubmit);
   }
 

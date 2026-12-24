@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="../css/shared-navbar.css" />
     <link rel="stylesheet" href="../css/index.css" />
 
-    <link rel="stylesheet" href="../style/style.css" />
+    <link rel="stylesheet" href="../css/site.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
@@ -30,6 +30,7 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
+    <link rel="stylesheet" href="../css/auth.css" />
   </head>
 
   <body class="body">
@@ -150,8 +151,8 @@
                 sizes="78px"
                 alt=""
                 srcset="
-                  images/Frame_1-removebg-preview-p-500.png 500w,
-                  images/Frame_1-removebg-preview.png       560w
+                  ../images/Frame_1-removebg-preview-p-500.png 500w,
+                  ../images/Frame_1-removebg-preview.png       560w
                 "
             /></a>
             <link rel="prefetch" href="/" />
@@ -350,12 +351,17 @@
         textarea.style.height = textarea.scrollHeight + "px";
       }
 
-      document.getElementById("caseDetails").addEventListener("input");
+      document.getElementById("caseDetails").addEventListener("input", autoResizeTextarea);
 
       async function analyzeText() {
         showLoading();
         try {
-          const caseDetails = document.getElementById("caseDetails").value;
+          const caseDetails = document.getElementById("caseDetails").value.trim();
+          if (!caseDetails) {
+            alert("請輸入案件詳情。");
+            return;
+          }
+          sessionStorage.removeItem("pdfText");
           const prompt =
             "現在你是一名中華民國的專業法官或律師，請分析上述案件並給出你的見解，並且一定要用繁體中文詳細解釋為什麼會有這樣的判決結果或如果發生這樣的事件法官可能會如何審理。";
           const fullText = caseDetails + "\n\n" + prompt;
@@ -384,6 +390,7 @@
             `${prompt}\n\n${fullPdfText}`
           );
           sessionStorage.setItem("geminiText", geminiText);
+          sessionStorage.removeItem("caseDetails");
           sessionStorage.setItem("pdfText", fullPdfText);
           await AnalysisShared.saveHistory(fullPdfText, geminiText);
           await routeToResultPage(fullPdfText, "result-1.html");

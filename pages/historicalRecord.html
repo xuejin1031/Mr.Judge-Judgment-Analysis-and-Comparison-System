@@ -6,6 +6,7 @@
     <title>Historical Record Query</title>
     <link rel="stylesheet" href="../css/historical-record.css" />
       <link rel="stylesheet" href="../css/shared-shell.css" />
+    <link rel="stylesheet" href="../css/auth.css" />
   </head>
   <body>
     <div class="animation"></div>
@@ -27,26 +28,15 @@
       renderResultShell({ pageTitle: "歷史查詢紀錄" });
     </script>
     <script>
-      window.addEventListener("load", checkLoginStatus);
-
-      function checkLoginStatus() {
-        const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-        const userId = localStorage.getItem("userId");
-
-        if (isLoggedIn) {
-          if (userId) {
-            fetchHistoricalRecords(userId);
-          }
-        } else {
-          alert("Please log in before viewing history records.");
-          window.location.href = "homepage.html";
-        }
-      }
+      document.addEventListener("DOMContentLoaded", async () => {
+        const user = await requireUser();
+        if (user) await fetchHistoricalRecords(user.id);
+      });
 
       async function fetchHistoricalRecords(userId) {
         try {
-          const response = await fetch(
-            "http://localhost:3000/historicalRecord",
+          const response = await accountFetch(
+            "/historicalRecord",
             {
               method: "POST",
               headers: {
@@ -57,7 +47,7 @@
           );
 
           const data = await response.json();
-          console.log("Fetched data:", data); 
+
 
           const resultDiv = document.getElementById("result");
 
@@ -68,27 +58,19 @@
               const recordDiv = document.createElement("div");
               recordDiv.className = "record";
 
-              let formattedText = "";
-              if (record.geminiText) {
-                formattedText = record.geminiText
-                  .replace(/\*\*/g, "")
-                  .replace(/\*/g, "")
-                  .replace(/\n/g, "<br>");
-              }
-
               recordDiv.innerHTML = `
-                            <div class="record-overlay">
-                                <img src="../assets/images/zoom-in.png" alt="Zoom In" class="overlay-icon">
-                            </div>
-                            <span class="label">Case Text:</span> 
-                            <span class="content">${record.fullPdfText
-                              .split("\n")
-                              .slice(0, 3)
-                              .join("<br>")}</span><br>
-                            <span class="label">AI Summary:</span> 
-                            <span class="content">${formattedText}</span>
-                            <button class="collapse-button"></button>
-                        `;
+                <div class="record-overlay">
+                  <img src="../assets/images/zoom-in.png" alt="Zoom In" class="overlay-icon">
+                </div>
+                <span class="label">Case Text:</span>
+                <span class="content"></span><br>
+                <span class="label">AI Summary:</span>
+                <span class="content"></span>
+                <button class="collapse-button"></button>
+              `;
+              const [source, summary] = recordDiv.querySelectorAll(".content");
+              source.textContent = record.fullPdfText;
+              summary.textContent = record.geminiText.replace(/\*/g, "");
 
               recordDiv.addEventListener("click", () => {
                 recordDiv.classList.toggle("expanded");

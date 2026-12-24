@@ -1,0 +1,188 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* The old page styles use fixed offsets for each navigation item. */
+.body-2, .body-2 .section-3 { perspective: none; transform: none; filter: none; }
+.body-2 { overflow: auto; }
+.navbar-no-shadow .container-for-hero { overflow: visible; }
+.navbar-no-shadow .navbar-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: clamp(16px, 5vw, 96px);
+  height: 60px;
+}
+.navbar-no-shadow .navbar-brand {
+  display: flex;
+  position: static;
+  margin: 0;
+  padding: 0;
+  width: 68px;
+  flex-shrink: 0;
+}
+.navbar-no-shadow .navbar-brand img { position: static; margin: 0; width: 100%; max-height: 52px; object-fit: contain; }
+.navbar-no-shadow .nav-menu-wrapper.w-nav-menu {
+  position: static;
+  display: flex;
+  flex: 1;
+  width: auto;
+  height: auto;
+  background: transparent;
+}
+.navbar-no-shadow .nav-menu {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  gap: clamp(12px, 3vw, 56px);
+  background: transparent;
+  width: 100%;
+}
+.navbar-no-shadow .nav-menu > li { margin: 0; padding: 0; }
+.navbar-no-shadow .nav-menu > li:first-child { margin-left: auto; }
+.navbar-no-shadow .nav-menu > li:last-child { margin-left: auto; }
+.navbar-no-shadow .nav-menu .nav-link {
+  display: block;
+  margin: 0;
+  padding: 8px 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.navbar-no-shadow .nav-button-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: static;
+  width: auto;
+  margin: 0;
+}
+.navbar-no-shadow .nav-button-wrapper .button-primary { margin: 0; white-space: nowrap; }
+#user-info { height: 60px; align-items: center; }
+#user-info .user-name {
+  display: block;
+  width: auto !important;
+  max-width: min(19vw, 190px);
+  height: auto;
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dropdown-menu {
+  position: fixed;
+  top: 60px;
+  right: clamp(12px, 5vw, 96px);
+  width: 228px;
+  z-index: 1150;
+  visibility: hidden;
+}
+#dropdown-menu.show { visibility: visible; max-height: calc(100dvh - 72px); overflow-y: auto; }
+#dropdown-header { overflow-wrap: anywhere; }
+.navbar-no-shadow #overlay { top: 60px; height: auto; }
+@media (max-width: 800px) {
+  .navbar-no-shadow .navbar-wrapper { padding: 0 12px; }
+  .navbar-no-shadow .navbar-brand { width: 50px; }
+  .navbar-no-shadow .nav-button-wrapper .button-primary { font-size: 11px; padding: 8px 10px; letter-spacing: 0; }
+  .navbar-no-shadow .nav-menu .nav-link { font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .navbar-no-shadow .navbar-wrapper { height: 94px; align-items: start; }
+  .navbar-no-shadow .navbar-brand { height: 56px; }
+  .navbar-no-shadow .nav-menu-wrapper.w-nav-menu {
+    position: absolute;
+    inset: 56px 0 0;
+    width: 100%;
+  }
+  .navbar-no-shadow .nav-menu { justify-content: space-evenly; }
+  .navbar-no-shadow .nav-menu > li:first-child { margin: 0; }
+  .navbar-no-shadow .nav-menu > li:last-child {
+    position: absolute;
+    right: 12px;
+    top: -56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+  }
+  #user-info .user-name { max-width: 48vw; }
+  #dropdown-menu { top: 56px; }
+  .navbar-no-shadow #overlay { top: 56px; }
+}
+
+/* Analysis forms and mode selection */
+body.body:has(.analyze-container, .button-container) {
+  height: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+body.body .header { top: auto; margin-top: 60px; }
+body.body .analyze-container { height: clamp(420px, 65vh, 850px); }
+body.body .analyze-wrapper { height: auto; margin-bottom: 30px; }
+body.body .button-container { height: max(460px, 63vh); }
+body:is(.body,.body-2):has(.analyze-container,.button-container,#main-menu) .footer-subscribe {
+  margin-top: auto;
+  position: relative;
+  min-height: 128px;
+}
+@media (max-width: 800px) {
+  body.body .header { margin: 68px 0 8px; }
+  body.body .header-title { font-size: 21px; line-height: 1.45; margin-left: 4px; }
+  body.body .back-button .icon { margin: 0; width: 30px; height: 34px; }
+  body.body .analyze-container, body.body .button-container {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    padding: 8px 20px 24px;
+  }
+  .analyze-container :is(.left-section, .right-section),
+  .button-container > div:not(.separator) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+  }
+  .analyze-container h2:empty { display: none; }
+  .analyze-container :is(#caseDetails, #caseDetails1, #caseDetails2), .analyze-container .pdf-upload-box {
+    width: 100%;
+    height: 180px;
+    min-height: 160px;
+    max-height: 38dvh;
+    margin: 0 0 12px;
+  }
+  .analyze-container button.analyze-button { margin: 0 auto; }
+  .button-container .mode-box { width: 100%; height: auto; min-height: 162px; padding: 14px; }
+  .button-container .mode-box .button-icon { width: 60px; height: auto; }
+  .button-container .mode-box p { font-size: 19px; }
+  .button-container .mode-box p.English { font-size: 14px; }
+  body.body .separator { width: 100%; height: 24px; margin: 0; }
+  body.body .separator span { font-size: 15px; }
+  body.body .separator::before, body.body .separator::after { display: none; }
+  body:is(.body,.body-2) .footer-subscribe { height: auto; padding: 18px; }
+  body:is(.body,.body-2) .footer-subscribe .container-2 {
+    position: static; transform: none; width: 100%; max-width: none;
+  }
+  .body-2 .main { height: auto; min-height: 80dvh; padding: 115px 14px 30px; }
+  .main div#main-menu, .main #case-search, .main #law-search {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    min-width: 0;
+  }
+  #main-menu .button1 { width: 90%; justify-content: center; padding: 24px 8px; margin: 16px auto; }
+  .main .form-container { padding: 16px; background: rgba(16, 13, 22, .92); border-radius: 16px; }
+  .form-container .form-row { flex-wrap: wrap; gap: 6px; }
+  .form-container .form-row label { width: 100%; }
+  .form-container .form-row select { flex: 1; min-width: 0; margin: 0; }
+  .form-container input { max-width: 100%; }
+}
+@media (max-width: 600px) {
+  body.body .header { margin-top: 98px; }
+}

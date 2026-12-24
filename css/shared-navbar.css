@@ -236,7 +236,7 @@
 .user-info {
   position: relative;
   height: 60px;
-  display: flex !important;
+  display: flex;
   align-items: center;
   justify-content: flex-start;
   margin-left: 0;

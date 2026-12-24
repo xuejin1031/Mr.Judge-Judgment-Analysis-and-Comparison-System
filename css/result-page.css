@@ -1,3 +1,4 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
 /* Result page content layout */
 #video-background {
   position: fixed;
@@ -116,7 +117,7 @@
   right: 20px;
   width: 90px;
   height: 90px;
-  background-image: url("Advanced Ai.webp");
+  background-image: url("../assets/images/Advanced AI.webp");
   background-size: cover;
   background-repeat: no-repeat;
   background-color: transparent;
@@ -448,8 +449,18 @@
 }
 /* Page baseline */
 body {
-  padding-top: 50px;
+  padding-top: 0;
   background-color: #0e0e0e; /* Fallback color */
   color: #ffffff;
   margin: 0;
+}
+
+#geminiText, .case-item { overflow-wrap: anywhere; }
+.fade-effect[hidden] { display: none; }
+@media (max-width: 900px) {
+  #geminiText { margin: 22px 16px; padding: 18px; font-size: 17px; }
+  #caseInterest { position: static; width: auto; margin: 0 6px 90px; }
+  .case-item { height: auto; min-height: 95px; }
+  .floating-button { width: 58px; height: 58px; z-index: 20; }
+  .dialog, .modal-content { width: 92vw; max-height: 86dvh; overflow: auto; }
 }

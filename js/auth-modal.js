@@ -1,9 +1,9 @@
 const overlay = document.querySelector(".animation");
 const primarySlider = document.querySelector(".slider");
 const secondarySlider = document.querySelector(".slider2");
-const loginTrigger = document.querySelector(".left");
-const signupTrigger = document.querySelector(".right");
-const closePrimaryButton = document.querySelector(".close-button");
+const loginTrigger = document.getElementById("login-button");
+const signupTrigger = document.getElementById("signup-button");
+const closePrimaryButton = document.querySelector(".slider .close-button");
 const closeSecondaryButton = document.querySelector(".close-button2");
 const switchToSignupButton = document.querySelector(".set-acc");
 const switchToLoginButton = document.querySelector(".log-acc");
@@ -28,6 +28,7 @@ if (canInitializeModal) {
 
   function showModal(targetSlider, animationName) {
     overlay.style.display = "block";
+    targetSlider.querySelector("form").reset();
     primarySlider.style.display = targetSlider === primarySlider ? "flex" : "none";
     secondarySlider.style.display =
       targetSlider === secondarySlider ? "flex" : "none";
@@ -51,9 +52,16 @@ if (canInitializeModal) {
 
   async function closeModal(activeSlider, animationName) {
     await hideSlider(activeSlider, animationName);
+    activeSlider.querySelector("form").reset();
     overlay.style.display = "none";
     setScrollLocked(false);
   }
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    if (primarySlider.style.display === "flex") closePrimaryButton.click();
+    if (secondarySlider.style.display === "flex") closeSecondaryButton.click();
+  });
 
   loginTrigger.addEventListener("click", () => {
     showModal(primarySlider, "fadeInFromBottom 0.5s ease-out forwards");

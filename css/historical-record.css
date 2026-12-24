@@ -171,3 +171,11 @@
       .record.expanded .collapse-button {
         display: block;
       }
+
+body { background: #111; }
+.container { margin-top: 28px; }
+.record .content { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .container { padding: 12px; max-width: 88%; }
+  .container h1 { font-size: 22px; }
+}

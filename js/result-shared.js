@@ -75,7 +75,7 @@ function resultDisplayGeminiText(text) {
 
   lines.forEach((line, index) => {
     const lineElement = document.createElement("div");
-    lineElement.innerHTML = line;
+    lineElement.textContent = line;
     lineElement.classList.add("fade-in-line");
     lineElement.style.animationDelay = `${index * 0.1}s`;
     container.appendChild(lineElement);
@@ -83,6 +83,7 @@ function resultDisplayGeminiText(text) {
 }
 
 function resultTruncateText(text, maxLength) {
+  if (!text) return "";
   return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
 }
 
@@ -280,21 +281,19 @@ async function resultFetchCases(caseReason, baseText, comparisonPrompt) {
 
   try {
     const response = await fetch(
-      `http://localhost:3000/getCases?caseReason=${encodeURIComponent(
+      `/getCases?caseReason=${encodeURIComponent(
         caseReason || ""
       )}`
     );
+    if (!response.ok) throw new Error("查詢案件失敗");
     const data = await response.json();
     const caseList = document.getElementById("caseList");
     caseList.innerHTML = "";
     caseList.appendChild(loadingMessage);
 
     if (data.length === 0) {
-      console.log("數據庫數據為空，進行重試...");
-      setTimeout(
-        () => resultFetchCases(caseReason, baseText, comparisonPrompt),
-        2000
-      );
+      loadingMessage.textContent = "目前沒有相似案件";
+      document.getElementById("fadeEffect").hidden = true;
       return;
     }
 
@@ -338,8 +337,9 @@ async function resultFetchCases(caseReason, baseText, comparisonPrompt) {
     resultInitializeCaseList();
     resultSortCases(document.getElementById("sortCriteria").value);
     loadingMessage.style.display = "none";
-    document.getElementById("fadeEffect").innerText = "查看更多";
+    document.getElementById("fadeEffect").style.display = data.length > 4 ? "block" : "none";
   } catch (error) {
+    loadingMessage.textContent = "案件查詢失敗，請稍後再試。";
     console.error("Error fetching cases:", error);
   }
 }
@@ -350,7 +350,7 @@ function initResultPage(config) {
     resultDisplayGeminiText(resultFormatGeminiText(geminiText));
 
     const caseReason =
-      localStorage.getItem("caseReason") || localStorage.getItem("judgeName");
+      sessionStorage.getItem("caseReason") || sessionStorage.getItem("judgeName");
     console.log("Case Reason:", caseReason);
 
     resultFetchCases(
